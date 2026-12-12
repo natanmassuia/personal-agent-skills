@@ -154,6 +154,8 @@ Pensando em orquestração, validação, testes, ideias e brainstorm:
 | CI | **GitHub Actions** | Rede de segurança do Akita: o CI pega o que o agente deixou passar. |
 | Revisão de PR | skill `differential-review` (já no repo) | Revisão focada no diff, sem reler o projeto. |
 | Especificação | **Spec Kit** (já usado) | Para features grandes: constitution → specify → plan → tasks antes de distribuir. |
+| Brainstorm / planejamento | **Superpowers** (obra/superpowers) | Pacote de skills: o agente primeiro conversa para fechar a ideia, escreve um plano e só então coda com teste antes do código. Mesma linha do Akita. Checar licença antes de copiar para o repo. |
+| Orquestração via GitHub | **GitHub MCP** (ou `gh` CLI) | Cada tarefa vira issue, cada agente abre a própria PR e lê o resultado do CI; você só faz merge do que ficou verde. |
 | Brainstorm / ideias | skills **grilling** / **to-spec** (Matt Pocock, já usadas) | O agente faz perguntas duras antes de começar e vira a ideia em spec. Copiar para o repo só após checar a licença. |
 | Contexto de código | **Serena** e **Context7** (já usados) | Navegação por símbolo e docs atualizadas: menos leitura de arquivo inteiro, menos token. |
 | Notificação | **ntfy** | Aviso no celular quando um dispatch termina (já suportado pelo `dispatch`). |
