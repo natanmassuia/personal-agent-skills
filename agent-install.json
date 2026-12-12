@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/natanmassuia/personal-agent-skills/main/agent-install.schema.json",
   "name": "Personal Agent Skills",
-  "description": "Personal multi-agent skills collection",
-  "version": "1.1.0",
+  "description": "Personal multi-agent skills collection with one source of skills and rules for every coding agent",
+  "version": "1.2.0",
   "skills_source": "skills/",
   "targets": {
     "opencode": {
@@ -16,48 +16,96 @@
         "opencode.json": {
           "description": "Add skill permissions",
           "key": "permission.skill",
-          "value": { "*": "allow" }
+          "value": {
+            "*": "allow"
+          }
         }
       },
-      "install_scripts": ["install/install-opencode.ps1"]
+      "install_scripts": [
+        "install/install.sh",
+        "install/install-opencode.ps1"
+      ]
     },
     "claude": {
       "description": "Claude Code (Anthropic)",
-      "paths": [".claude/skills/"],
-      "install_scripts": ["install/install-claude.ps1"]
+      "paths": [
+        ".claude/skills/",
+        "~/.claude/skills/"
+      ],
+      "install_scripts": [
+        "install/install.sh",
+        "install/install-claude.ps1"
+      ]
     },
     "codex": {
       "description": "Codex / Cline / Roo / general AI coding agents",
-      "paths": [".agents/skills/"],
+      "paths": [
+        ".agents/skills/",
+        "~/.agents/skills/"
+      ],
       "config_updates": {
         "AGENTS.md": {
           "description": "Append managed skills block (or replace existing KORE_AGENT_SKILLS block)",
-          "block_markers": { "start": "<!-- KORE_AGENT_SKILLS_START -->", "end": "<!-- KORE_AGENT_SKILLS_END -->" }
+          "block_markers": {
+            "start": "<!-- KORE_AGENT_SKILLS_START -->",
+            "end": "<!-- KORE_AGENT_SKILLS_END -->"
+          }
         }
       },
-      "install_scripts": ["install/install-codex.ps1"]
+      "install_scripts": [
+        "install/install.sh",
+        "install/install-codex.ps1"
+      ]
+    },
+    "gemini": {
+      "description": "Gemini CLI (Google)",
+      "paths": [
+        "~/.gemini/GEMINI.md"
+      ],
+      "install_scripts": [
+        "install/install.sh"
+      ]
     }
   },
   "validation": {
-    "command": "powershell -File scripts/validate-skills.ps1",
+    "command": "./scripts/validate-skills.sh",
+    "command_windows": "powershell -File scripts/validate-skills.ps1",
     "checks": [
       "Each skill directory has a SKILL.md with YAML frontmatter",
+      "Frontmatter name matches the folder name",
       "No secrets or credentials in skill files"
     ]
   },
   "agent_instructions": {
     "install_steps": [
-      "1. Clone this repository or copy its contents",
-      "2. Identify the target agent type (opencode, claude, or codex/general)",
-      "3. For each skill in skills_source, copy the skill directory to the corresponding target path",
-      "4. If config_updates exist, apply them to the project's config files",
-      "5. Run validation to ensure all skills are properly installed"
+      "1. Clone this repository",
+      "2. On Linux/macOS run ./install/install.sh (add --tools on a fresh VPS); on Windows use install/*.ps1",
+      "3. Run ./install/install.sh --doctor (or the validation command) to confirm"
     ],
     "skill_format": {
       "required_file": "SKILL.md",
-      "frontmatter_fields": ["name", "description"],
-      "recommended_fields": ["compatibility"],
-      "content_sections": ["Purpose", "Rules", "Process", "Output"]
+      "frontmatter_fields": [
+        "name",
+        "description"
+      ],
+      "recommended_fields": [
+        "compatibility"
+      ],
+      "content_sections": [
+        "Purpose",
+        "Rules",
+        "Process",
+        "Output"
+      ]
     }
+  },
+  "global_rules": {
+    "source": "config/AGENTS.global.md",
+    "links": [
+      "~/.claude/CLAUDE.md",
+      "~/.codex/AGENTS.md",
+      "~/.config/opencode/AGENTS.md",
+      "~/.gemini/GEMINI.md"
+    ]
   }
 }

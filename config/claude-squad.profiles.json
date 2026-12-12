@@ -1,0 +1,11 @@
+{
+  "default_program": "claude",
+  "profiles": [
+    { "name": "claude", "program": "claude" },
+    { "name": "codex", "program": "codex" },
+    { "name": "gemini", "program": "gemini" },
+    { "name": "opencode", "program": "opencode" },
+    { "name": "claude-jail", "program": "ai-jail claude" },
+    { "name": "codex-jail", "program": "ai-jail codex" }
+  ]
+}
