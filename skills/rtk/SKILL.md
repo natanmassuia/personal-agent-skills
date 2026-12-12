@@ -6,11 +6,12 @@ argument-hint: "<command-to-run> [--bypass|--gain]"
 
 # RTK — command output compression
 
-`rtk` is a CLI proxy installed on this machine (`rtk.exe` on PATH, via WinGet). It runs the
-real command and prints a condensed version: every signal kept, boilerplate dropped.
+`rtk` is a CLI proxy (Windows: `rtk.exe` via WinGet; Linux: `install/install.sh --tools`). It runs
+the real command and prints a condensed version: every signal kept, boilerplate dropped.
 
-Command Code has no hook that can rewrite a tool call, so **route the command yourself**:
-prefix it with `rtk`.
+On Linux, `rtk init -g` (Claude Code), `--codex` and `--opencode` install hooks that rewrite commands
+automatically. Where there is no hook (Command Code, Gemini CLI, headless runs), **route the command
+yourself**: prefix it with `rtk`.
 
 ## Core rule
 

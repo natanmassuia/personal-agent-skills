@@ -2,12 +2,27 @@
 
 Catálogo pessoal de skills e documentação do ambiente multiagente usado no meu desenvolvimento.
 
+Uma fonte única de skills e regras para Claude Code, Codex, Gemini CLI, OpenCode, Command Code e AGY,
+pronta para a VPS Linux. Arquitetura e decisões: [`docs/orquestracao-multiagente.md`](docs/orquestracao-multiagente.md).
+
+## Início rápido (VPS Linux)
+
+    git clone https://github.com/natanmassuia/personal-agent-skills.git ~/personal-agent-skills
+    cd ~/personal-agent-skills
+    ./install/install.sh --tools     # skills + regras globais + ferramentas que faltam
+    ./install/install.sh --doctor    # confere o que está instalado e ligado
+    cockpit                          # tmux com Claude Squad, consumo e logs
+
+Atualizar depois: `git pull && ./install/install.sh`.
+
 Este repositório mantém as skills próprias do projeto e, quando reutiliza skills de terceiros, preserva a atribuição e a licença de origem (ver "Skills de terceiros incluídas").
 
 ## Skills próprias
 
 | Skill | Finalidade |
 |---|---|
+| `dispatch` | Orquestrar Claude, Codex, Gemini e OpenCode em paralelo, cada um numa worktree, em headless, recebendo só o resultado |
+| `test-gate` | Definição de pronto: só termina com os testes afetados passando; bug ganha teste de regressão antes |
 | `caveman` | Reduzir implementações à forma mais simples e direta |
 | `design-motion-principles` | Criar e auditar motion/animação de UI com propósito e acessibilidade |
 | `e2e-validator` | Auditar cobertura e fluxos end-to-end |
@@ -41,7 +56,8 @@ O catálogo inclui as skills instaladas em `~/.agents/skills/`, as skills própr
 | OpenAI Codex CLI | `.agents/skills/` |
 | OpenCode | `.agents/skills/` |
 | Antigravity CLI — AGY | `.agents/skills/` |
-| Claude Code | `.claude/skills/`, quando utilizado |
+| Claude Code / Command Code | `.claude/skills/` |
+| Gemini CLI | regras em `~/.gemini/GEMINI.md`; usado pelo `dispatch` |
 
 O diretório compartilhado preferencial no workspace é:
 
@@ -137,6 +153,16 @@ Executa os agentes em sandbox com Landlock, limitando leitura e escrita aos cami
 
 Wrappers, mapas e configurações do jail são locais e não devem ser versionados.
 
+### Orquestração
+
+- **Claude Squad** (`cs`): sessões de agentes em tmux + git worktree, numa tela só. Perfis em `config/claude-squad.profiles.json`.
+- **skill `dispatch`**: o agente principal divide a tarefa e manda as partes para outras CLIs em headless.
+- **skill `test-gate`**: quem revisa são os testes, não outro agente.
+- **ai-usagebar**: consumo das assinaturas (`ai-usagebar-tui`, roda via SSH).
+- **`scripts/cockpit.sh`** (`cockpit`): abre o tmux com Squad, consumo e logs.
+
+Regras comuns a todos os agentes: [`config/AGENTS.global.md`](config/AGENTS.global.md).
+
 ### RTK
 
 Reduz a saída de comandos de terminal e o consumo de contexto pelos agentes.
@@ -207,12 +233,17 @@ As três MIT podem ser redistribuídas livremente mantendo o aviso de licença. 
 
 ## Instalação das skills próprias
 
-Linux ou macOS:
+Linux ou macOS (`install/install.sh`):
 
-    git clone https://github.com/natanmassuia/personal-agent-skills.git
-    cd personal-agent-skills
-    mkdir -p /caminho/do/projeto/.agents/skills
-    cp -R skills/. /caminho/do/projeto/.agents/skills/
+    ./install/install.sh                   # global: liga cada skill em ~/.agents, ~/.claude e ~/.config/opencode
+                                           #         e liga config/AGENTS.global.md como regra de todos os agentes
+    ./install/install.sh --project ~/app   # só dentro de um projeto (ignorado pelo git via .git/info/exclude)
+    ./install/install.sh --tools           # tmux, bubblewrap, Claude Squad, RTK, AI Memory, AI Jail, ai-usagebar
+    ./install/install.sh --doctor          # diagnóstico
+
+O instalador usa links, então `git pull` atualiza todos os agentes. Nada é apagado: o que já existia no
+destino vira `<nome>.bak-<data>`. As skills são ligadas uma a uma para não esconder as que o Spec Kit e
+o AI Memory instalam nas mesmas pastas.
 
 Windows PowerShell:
 
@@ -238,7 +269,7 @@ Windows:
 
 Linux:
 
-    find skills -mindepth 2 -maxdepth 2 -name SKILL.md -print
+    ./scripts/validate-skills.sh
     git diff --check
 
 ## Segurança
